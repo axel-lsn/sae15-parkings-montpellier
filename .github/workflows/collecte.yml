@@ -23,16 +23,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: Diagnostic DNS (temporaire)
-        run: |
-          mkdir -p donnees
-          for h in portail-api-data.montpellier3m.fr portail-api.montpellier3m.fr data.montpellier3m.fr; do
-            echo "== $h" >> donnees/diagnostic.txt
-            echo "systeme: $(getent hosts $h)" >> donnees/diagnostic.txt
-            echo "google: $(dig +short $h @8.8.8.8 | tr '\n' ' ')" >> donnees/diagnostic.txt
-            echo "cloudflare: $(dig +short $h @1.1.1.1 | tr '\n' ' ')" >> donnees/diagnostic.txt
-            echo "http: $(curl -s -o /dev/null -w '%{http_code}' -m 20 https://$h/ )" >> donnees/diagnostic.txt
-          done
       - run: python collecte.py
       - name: Enregistrer les données
         run: |
