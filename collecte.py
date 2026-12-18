@@ -51,7 +51,13 @@ def lire_api(url):
         reponse.raise_for_status()
         return reponse.json()
     except Exception as erreur:
-        print("Erreur sur", url, ":", erreur)
+        # On garde une trace de l'erreur dans un fichier pour pouvoir la lire plus tard
+        message = datetime.now(ZoneInfo("Europe/Paris")).strftime("%Y-%m-%d %H:%M:%S")
+        message += " | " + url + " | " + repr(erreur)[:300]
+        print(message)
+        os.makedirs("donnees", exist_ok=True)
+        with open("donnees/erreurs.txt", "a", encoding="utf-8") as f:
+            f.write(message + "\n")
         return []
 
 

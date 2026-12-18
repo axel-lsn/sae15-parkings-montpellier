@@ -1,6 +1,5 @@
 # GitHub lance collecte.py tout seul toutes les 15 minutes (PC éteint, ça marche quand même)
 # puis enregistre les nouveaux CSV dans le dépôt.
-# puis enregistre les nouveaux CSV dans le dépôt.
 
 name: Collecte parkings Montpellier
 
