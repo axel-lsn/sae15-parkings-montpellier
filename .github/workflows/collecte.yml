@@ -1,0 +1,35 @@
+# GitHub lance collecte.py tout seul toutes les 15 minutes (PC éteint, ça marche quand même)
+# puis enregistre les nouveaux CSV dans le dépôt.
+# puis enregistre les nouveaux CSV dans le dépôt.
+
+name: Collecte parkings Montpellier
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # toutes les 15 min (GitHub peut avoir quelques minutes de retard)
+  workflow_dispatch:          # bouton "Run workflow" pour tester à la main
+  push:                       # se lance aussi quand on modifie le code
+    branches: [main]
+    paths: ["collecte.py", ".github/workflows/collecte.yml"]
+
+permissions:
+  contents: write             # autorise le robot à faire un commit dans le dépôt
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python collecte.py
+      - name: Enregistrer les données
+        run: |
+          git config user.name "robot-collecte"
+          git config user.email "robot@users.noreply.github.com"
+          git add donnees/
+          git commit -m "Relevé automatique" || echo "Rien de nouveau"
+          git pull --rebase
+          git push
