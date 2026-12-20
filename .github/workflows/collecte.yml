@@ -23,6 +23,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: Diagnostic nouvelles adresses (temporaire)
+        run: |
+          mkdir -p donnees
+          for u in https://portail-api-data.montpellier.fr/offstreetparking?limit=2 https://portail-api-data.montpellier.fr/bikestation?limit=2 https://portail-api.montpellier.fr/ https://portail-api-data.montpellier.fr/ ; do
+            echo "== $u" >> donnees/diagnostic.txt
+            curl -s -m 25 -w "\n[HTTP %{http_code}]\n" "$u" | head -c 2500 >> donnees/diagnostic.txt
+            echo >> donnees/diagnostic.txt
+          done
       - run: python collecte.py
       - name: Enregistrer les données
         run: |
