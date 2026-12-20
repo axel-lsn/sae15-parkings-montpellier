@@ -1,15 +1,21 @@
-# GitHub lance collecte.py tout seul toutes les 15 minutes (PC éteint, ça marche quand même)
-# puis enregistre les nouveaux CSV dans le dépôt.
+# GitHub lance la collecte automatiquement.
+# Problème constaté : GitHub ne déclenche les tâches planifiées que toutes les 3 à 6 h.
+# Solution : chaque tâche reste active 5 h 30 et fait elle-même un relevé toutes les 15 min.
+# Les tâches s'enchaînent, une seule à la fois.
 
 name: Collecte parkings Montpellier
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # toutes les 15 min (GitHub peut avoir quelques minutes de retard)
-  workflow_dispatch:          # bouton "Run workflow" pour tester à la main
+    - cron: "*/30 * * * *"    # demande de démarrage régulière (GitHub la retarde souvent)
+  workflow_dispatch:          # bouton "Run workflow" pour lancer à la main
   push:                       # se lance aussi quand on modifie le code
     branches: [main]
     paths: ["collecte.py", ".github/workflows/collecte.yml"]
+
+concurrency:
+  group: collecte             # jamais deux collectes en même temps
+  cancel-in-progress: false   # on ne coupe pas la collecte en cours
 
 permissions:
   contents: write             # autorise le robot à faire un commit dans le dépôt
@@ -17,26 +23,21 @@ permissions:
 jobs:
   collecte:
     runs-on: ubuntu-latest
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: Diagnostic nouvelles adresses (temporaire)
-        run: |
-          mkdir -p donnees
-          for u in https://portail-api-data.montpellier.fr/offstreetparking?limit=2 https://portail-api-data.montpellier.fr/bikestation?limit=2 https://portail-api.montpellier.fr/ https://portail-api-data.montpellier.fr/ ; do
-            echo "== $u" >> donnees/diagnostic.txt
-            curl -s -m 25 -w "\n[HTTP %{http_code}]\n" "$u" | head -c 2500 >> donnees/diagnostic.txt
-            echo >> donnees/diagnostic.txt
-          done
-      - run: python collecte.py
-      - name: Enregistrer les données
+      - name: Relevés toutes les 15 min pendant 5 h 30
         run: |
           git config user.name "robot-collecte"
           git config user.email "robot@users.noreply.github.com"
-          git add donnees/
-          git commit -m "Relevé automatique" || echo "Rien de nouveau"
-          git pull --rebase
-          git push
+          for i in $(seq 1 22); do
+            python collecte.py
+            git add donnees/
+            git commit -q -m "Relevé automatique" || echo "Rien de nouveau"
+            git pull -q --rebase && git push -q || echo "Envoi raté, on réessaiera au prochain relevé"
+            sleep 900
+          done

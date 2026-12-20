@@ -14,8 +14,9 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-URL_VOITURES = "https://portail-api-data.montpellier3m.fr/offstreetparking?limit=1000"
-URL_VELOS = "https://portail-api-data.montpellier3m.fr/bikestation?limit=1000"
+# Nouvelle adresse depuis juin 2026 (l'ancienne, montpellier3m.fr, ne répond plus)
+URL_VOITURES = "https://portail-api-data.montpellier.fr/offstreetparking?limit=1000"
+URL_VELOS = "https://portail-api-data.montpellier.fr/bikestation?limit=1000"
 
 FICHIER_VOITURES = "donnees/voitures.csv"
 FICHIER_VELOS = "donnees/velos.csv"
