@@ -1,0 +1,21 @@
+nom;moyenne;ecart_type;max;heure_de_pointe;taux_a_la_pointe;jours_satures;jours_releves;part_jours_satures;derive_nuit;compteur_fiable
+Triangle;75.4;6.8;99.8;11h;82.1;52;259;20.1;4.2;oui
+Pitot;71.8;8.5;100.0;19h;79.6;54;259;20.8;3.6;oui
+Arc de Triomphe;68.7;10.3;97.1;13h;79.3;66;357;18.5;4.9;oui
+Comédie;59.3;12.3;98.9;21h;72.1;40;357;11.2;3.3;oui
+Gambetta;59.1;7.5;88.9;14h;63.7;0;357;0.0;5.1;oui
+Saint Roch;56.4;14.0;95.6;13h;64.5;18;357;5.0;9.7;oui
+Euromédecine;55.2;21.4;97.9;14h;69.1;75;357;21.0;19.0;non
+Antigone;48.0;10.2;85.6;14h;51.2;0;357;0.0;9.5;oui
+Corum;44.3;14.8;99.2;14h;58.3;31;357;8.7;6.1;oui
+Vicarello;43.4;20.6;98.8;10h;65.8;33;357;9.2;12.9;non
+Charles de Gaulle;42.2;14.0;99.7;12h;48.8;8;357;2.2;12.6;non
+Occitanie;41.5;24.1;98.9;14h;65.3;38;357;10.6;16.6;non
+Saint-Jean-le-Sec;36.5;12.0;93.5;14h;46.6;2;357;0.6;9.4;oui
+Sabines;35.8;22.7;97.7;11h;57.4;16;357;4.5;16.0;non
+Notre Dame de Sablassou;30.5;22.0;96.9;14h;50.5;8;357;2.2;10.6;non
+Mosson;25.8;23.9;99.6;11h;50.3;20;357;5.6;10.7;non
+Europa;25.7;16.3;77.7;11h;42.4;0;357;0.0;5.3;oui
+Foch Préfecture;25.2;13.7;80.7;21h;38.5;0;316;0.0;8.0;oui
+Circé Odysseum;16.7;15.0;92.0;14h;35.5;1;357;0.3;5.4;oui
+Garcia Lorca;9.7;9.3;58.8;12h;18.9;0;357;0.0;3.2;oui

@@ -1,116 +1,104 @@
 # historique.py - SAE 15 : récupérer les relevés PASSÉS des parkings de Montpellier
-# Le portail open data garde l'historique (un relevé toutes les 5 min). collecte.py ne voit que
-# le présent : ici on remonte dans le temps, pour comparer les mois et boucher les trous.
+# Le portail open data garde l'historique. collecte.py ne voit que le présent :
+# ici on remonte dans le temps, pour comparer les mois et boucher les trous.
 #
 # Utilisation :
-#   python historique.py          -> parkings voitures
-#   python historique.py velos    -> stations vélos
+#   python historique.py          -> parkings voitures (un relevé toutes les 5 min)
+#   python historique.py velos    -> stations vélos, 4 semaines : une par saison
+#                                    (un relevé par minute : une année entière serait trop longue)
 #
-# Pour garder un fichier raisonnable, on enregistre UNE ligne par parking et par heure.
-# On peut arrêter (Ctrl+C) et relancer : les mois déjà récupérés ne sont pas redemandés.
-# Pour ajouter les derniers jours plus tard : supprimer le fichier historique et relancer.
+# Pour garder un fichier raisonnable, on enregistre UNE ligne par parking et par heure :
+# la moyenne, le minimum, le maximum et le nombre de relevés de cette heure.
+#
+# PIÈGE : l'API écrit "+00:00" (heure UTC) mais ce sont en fait les heures de Montpellier.
+# Preuve : l'heure de 2 h manque le 29/03 et existe en double le 25/10 (changements d'heure).
+# On garde donc l'heure telle qu'elle est écrite, sans la convertir.
 
 import csv
-import os
 import sys
 import time
-from datetime import date, datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import requests
 
 ADRESSE = "https://portail-api-data.montpellier.fr"
-DEBUT = date(2025, 12, 1)            # un peu plus d'un an, pour avoir chaque mois
 PARIS = ZoneInfo("Europe/Paris")
+LIMITE = 10000        # l'API ne renvoie jamais plus de 10 000 valeurs d'un coup
 
-# Pour chaque type : le chemin dans l'API, la mesure demandée, d'où viennent les id, où on écrit
+MAINTENANT = datetime.now(PARIS).strftime("%Y-%m-%dT%H:%M:%S")
+
+# Pour chaque type : le chemin dans l'API, la mesure, les périodes, d'où viennent les id, où on écrit
 REGLAGES = {
     "voitures": ("parking_timeseries", "availableSpotNumber",
+                 [("2025-12-01T00:00:00", MAINTENANT)],
                  "donnees/voitures.csv", "donnees/historique_voitures.csv"),
     "velos": ("bikestation_timeseries", "availableBikeNumber",
+              [("2026-01-19T00:00:00", "2026-01-26T00:00:00"),    # hiver
+               ("2026-03-16T00:00:00", "2026-03-23T00:00:00"),    # printemps
+               ("2026-06-15T00:00:00", "2026-06-22T00:00:00"),    # été
+               ("2026-11-16T00:00:00", "2026-11-23T00:00:00")],   # automne
               "donnees/velos.csv", "donnees/historique_velos.csv"),
 }
 
 
-def liste_mois(debut, fin):
-    """Découpe la période en mois : [(1er décembre, 1er janvier), (1er janvier, 1er février), ...]"""
-    mois = []
-    while debut <= fin:
-        if debut.month == 12:
-            suivant = date(debut.year + 1, 1, 1)
-        else:
-            suivant = date(debut.year, debut.month + 1, 1)
-        mois.append((debut, suivant))
-        debut = suivant
-    return mois
+def en_date(texte):
+    """Transforme "2026-11-01T00:05:10.000+00:00" en date Python (on ignore le faux "+00:00")."""
+    return datetime.fromisoformat(texte[:19])
 
 
-def lire_mois(chemin, identifiant, mesure, debut, fin):
-    """Demande un mois de relevés. Renvoie une liste de (date, valeur), ou None si échec."""
+def demander(chemin, identifiant, mesure, debut, fin):
+    """Une requête à l'API. Renvoie (dates, valeurs)."""
     url = f"{ADRESSE}/{chemin}/{identifiant}/attrs/{mesure}"
-    periode = {"fromDate": f"{debut}T00:00:00", "toDate": f"{fin}T00:00:00"}
-    for essai in range(3):
+    for essai in range(4):
         try:
-            reponse = requests.get(url, params=periode, timeout=60)
+            reponse = requests.get(url, params={"fromDate": debut, "toDate": fin}, timeout=60)
             if reponse.status_code == 404:
-                return []                                # pas de données pour ce mois
+                return [], []                      # pas de données pour cette période
             reponse.raise_for_status()
             contenu = reponse.json()
-            return list(zip(contenu["index"], contenu["values"]))
+            return contenu["index"], contenu["values"]
         except (requests.RequestException, ValueError, KeyError) as erreur:
             print("   essai", essai + 1, "raté :", repr(erreur)[:120])
             time.sleep(5)
-    return None
+    raise SystemExit("L'API ne répond pas, relancer plus tard.")
 
 
-def regrouper_par_heure(releves):
-    """Range les relevés par heure (heure de Montpellier, l'API donne l'heure UTC)."""
+def lire_tout(chemin, identifiant, mesure, debut, fin):
+    """Lit toute la période, par paquets de 10 000 valeurs, et range les valeurs par heure :
+    {"2026-11-01 14:00": [256, 258, ...], ...}"""
     heures = {}
-    for texte, valeur in releves:
-        if valeur is None:
-            continue
-        moment = datetime.fromisoformat(texte.replace("Z", "+00:00")).astimezone(PARIS)
-        heures.setdefault(moment.strftime("%Y-%m-%d %H:00"), []).append(valeur)
+    while debut < fin:
+        dates, valeurs = demander(chemin, identifiant, mesure, debut, fin)
+        for texte, valeur in zip(dates, valeurs):
+            if valeur is not None:
+                heure = en_date(texte).strftime("%Y-%m-%d %H:00")
+                heures.setdefault(heure, []).append(valeur)
+        if len(dates) < LIMITE:
+            break                                  # paquet pas plein : on est arrivé au bout
+        # paquet plein : la suite commence juste après la dernière date reçue
+        debut = (en_date(dates[-1]) + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%S")
+        time.sleep(0.2)                            # on laisse respirer le serveur
     return heures
 
 
-def deja_faits(fichier):
-    """Renvoie les (id, mois demandé) déjà présents dans le fichier."""
-    if not os.path.exists(fichier):
-        return set()
-    with open(fichier, encoding="utf-8") as f:
-        return {(l["id"], l["mois_demande"]) for l in csv.DictReader(f, delimiter=";")}
-
-
 def telecharger(type_donnees):
-    chemin, mesure, fichier_ids, fichier_sortie = REGLAGES[type_donnees]
+    chemin, mesure, periodes, fichier_ids, fichier_sortie = REGLAGES[type_donnees]
     with open(fichier_ids, encoding="utf-8") as f:
         ids = sorted({l["id"] for l in csv.DictReader(f, delimiter=";")})
-    aujourdhui = datetime.now(PARIS).date()
-    mois = liste_mois(DEBUT, aujourdhui)
-    faits = deja_faits(fichier_sortie)
-    rates = 0
 
-    nouveau = not os.path.exists(fichier_sortie)
-    with open(fichier_sortie, "a", newline="", encoding="utf-8") as f:
+    with open(fichier_sortie, "w", newline="", encoding="utf-8") as f:
         ecrivain = csv.writer(f, delimiter=";")
-        if nouveau:
-            ecrivain.writerow(["mois_demande", "id", "heure", "moyenne", "min", "max", "nb_releves"])
+        ecrivain.writerow(["id", "heure", "moyenne", "min", "max", "nb_releves"])
         for n, identifiant in enumerate(ids, start=1):
-            print(f"[{n}/{len(ids)}] {identifiant}")
-            for debut, fin in mois:
-                if (identifiant, str(debut)) in faits:
-                    continue
-                releves = lire_mois(chemin, identifiant, mesure, debut, fin)
-                if releves is None:
-                    rates += 1
-                    continue
-                for heure, v in sorted(regrouper_par_heure(releves).items()):
-                    ecrivain.writerow([debut, identifiant, heure, round(sum(v) / len(v), 1),
-                                       min(v), max(v), len(v)])
-                f.flush()                                # on écrit tout de suite sur le disque
-                print(f"   {debut:%m/%Y} : {len(releves)} relevés")
-                time.sleep(0.3)                          # on laisse respirer le serveur
-    print("Terminé :", fichier_sortie, "-", rates, "mois ratés (relancer le programme s'il y en a)")
+            heures = {}
+            for debut, fin in periodes:
+                heures.update(lire_tout(chemin, identifiant, mesure, debut, fin))
+            for heure in sorted(heures):
+                v = heures[heure]
+                ecrivain.writerow([identifiant, heure, round(sum(v) / len(v), 1),
+                                   min(v), max(v), len(v)])
+            print(f"[{n}/{len(ids)}] {identifiant} : {len(heures)} heures")
+    print("Terminé :", fichier_sortie)
 
 
 if __name__ == "__main__":
