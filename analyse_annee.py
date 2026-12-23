@@ -178,11 +178,11 @@ def graphique_derive(parkings):
     for case, nom in zip(cases, exemples):
         nuits = [(d, t) for d, t in parkings[nom] if d.hour == 4]
         case.plot([d for d, t in nuits], [t for d, t in nuits], color=BLEU, linewidth=1.5)
-        case.set_title(f"{nom} (écart type : {derive_nuit(parkings[nom]):.0f} points)", fontsize=11)
+        case.set_title(f"{nom} (écart type de {derive_nuit(parkings[nom]):.0f} points)", fontsize=11)
         case.set_ylim(0, 100)
         case.set_ylabel("Taux à 4 h (%)")
         case.grid(color="#eeeeee")
-    fig.suptitle("Compteurs qui dérivent : la nuit, le taux devrait rester stable comme à Comédie")
+    fig.suptitle("La nuit, le taux devrait rester stable comme à Comédie")
     fig.tight_layout()
     enregistrer("annee_derive_compteurs")
 
@@ -205,7 +205,7 @@ def graphique_profils(parkings, noms):
         case.grid(color="#eeeeee")
     for case in cases[len(noms):]:
         case.axis("off")
-    fig.suptitle(f"Journée type de chaque parking : taux d'occupation moyen (%), année {ANNEE}", fontsize=14)
+    fig.suptitle(f"Taux d'occupation moyen (%) selon l'heure pour chaque parking, année {ANNEE}", fontsize=14)
     lignes, textes = cases[0].get_legend_handles_labels()
     fig.legend(lignes, textes, loc="upper center", bbox_to_anchor=(0.5, 0.968), ncol=2, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.955))
@@ -232,11 +232,11 @@ if __name__ == "__main__":
         f"Taux moyen par jour de la semaine, {ANNEE}", "annee_par_jour", "Taux moyen (%)")
     act_mois = graphique_couleurs(
         tableau_activite(parkings, noms, lambda j: j.month, range(1, 13), semaine), noms, MOIS,
-        f"Activité par mois : hausse du taux entre 4 h et 14 h, lundi à vendredi, {ANNEE}",
+        f"Hausse du taux entre 4 h et 14 h selon le mois, du lundi au vendredi ({ANNEE})",
         "annee_activite_mois", "Points de taux gagnés entre 4 h et 14 h", 70)
     act_jour = graphique_couleurs(
         tableau_activite(parkings, noms, lambda j: j.weekday(), range(7), tous_les_jours), noms, JOURS,
-        f"Activité par jour : hausse entre 4 h et 14 h, {ANNEE}",
+        f"Hausse du taux entre 4 h et 14 h selon le jour ({ANNEE})",
         "annee_activite_jour", "Points de taux gagnés entre 4 h et 14 h", 70)
     graphique_derive(parkings)
     graphique_saturation(resultats)

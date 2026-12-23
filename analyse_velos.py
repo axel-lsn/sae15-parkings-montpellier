@@ -95,7 +95,7 @@ def graphique_journee(total, voitures):
             case.grid(color="#eeeeee")
     cases[0][0].set_ylabel("Occupation des\nparkings voitures (%)")
     cases[1][0].set_ylabel("Vélos posés\ndans les stations")
-    fig.suptitle("Du lundi au vendredi : les parkings se remplissent, les stations vélo bougent à peine")
+    fig.suptitle("Du lundi au vendredi, les parkings se remplissent mais les stations vélo bougent à peine")
     fig.tight_layout()
     enregistrer("velos_journee_type")
 

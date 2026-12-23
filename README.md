@@ -1,14 +1,17 @@
 # SAÉ 15 – Traiter des données : les parkings de Montpellier
 
-Projet de BUT R&T 1re année (IUT de Béziers), réalisé en binôme par Axel LASAGNI et Pierre.
+Projet de BUT R&T 1re année (IUT de Béziers), réalisé en binôme par Axel LASAGNI et Pierre FILELLA.
 
 **Mission** : la mairie de Montpellier veut savoir si ses parkings voitures sont bien dimensionnés,
 et si l'usage des parkings vélos (Vélomagg) est lié à celui de la voiture.
+
+**Synthèse pour la mairie : [`synthese.ipynb`](synthese.ipynb)** (GitHub l'affiche directement)
 
 ## Contenu du dépôt
 
 | Fichier | Rôle |
 |---|---|
+| `synthese.ipynb` | Notebook de synthèse : les questions de la mairie, les graphiques et nos réponses |
 | `collecte.py` | Relève les places libres des parkings voitures et des stations vélo (API open data Montpellier) |
 | `.github/workflows/collecte.yml` | Lance `collecte.py` automatiquement toutes les 15 minutes |
 | `historique.py` | Récupère les relevés passés gardés par le portail open data (voitures : un an, vélos : 4 semaines) |
@@ -22,7 +25,7 @@ et si l'usage des parkings vélos (Vélomagg) est lié à celui de la voiture.
 | `donnees/historique_voitures.csv` | Historique des parkings, une ligne par heure |
 | `donnees/historique_velos.csv` | Historique des stations vélo, une ligne par heure |
 
-Pour tout relancer : `pip install requests matplotlib tzdata`, puis `python analyse.py`, `python analyse_annee.py` et `python analyse_velos.py`.
+Pour tout relancer : `pip install requests matplotlib tzdata notebook`, puis `python analyse.py`, `python analyse_annee.py` et `python analyse_velos.py`.
 
 Source des données : https://data.montpellier3m.fr
 
