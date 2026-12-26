@@ -6488,3 +6488,24 @@ date;id;nom;statut;places_libres;places_totales;lat;lon
 2026-12-26 04:47:26;urn:ngsi-ld:parking:018;Occitanie;Open;550;615;43.634563;3.848598
 2026-12-26 04:47:26;urn:ngsi-ld:parking:016;Saint-Jean-le-Sec;Open;214;280;43.570824;3.8379312
 2026-12-26 04:47:26;urn:ngsi-ld:parking:019;Vicarello;Open;19;64;43.632656;3.898429
+2026-12-26 05:02:29;urn:ngsi-ld:parking:002;Arc de Triomphe;Open;241;431;43.611004;3.8732007
+2026-12-26 05:02:29;urn:ngsi-ld:parking:009;Triangle;Open;174;594;43.609234;3.8818443
+2026-12-26 05:02:29;urn:ngsi-ld:parking:010;Pitot;Open;262;768;43.612244;3.870191
+2026-12-26 05:02:29;urn:ngsi-ld:parking:007;Gambetta;Open;207;470;43.606953;3.8713744
+2026-12-26 05:02:29;urn:ngsi-ld:parking:006;Foch Préfecture;Open;500;564;43.61075;3.876571
+2026-12-26 05:02:29;urn:ngsi-ld:parking:003;Comédie;Open;443;835;43.608562;3.879762
+2026-12-26 05:02:29;urn:ngsi-ld:parking:024;Polygone;Open;1013;1942;43.60837;3.8847654
+2026-12-26 05:02:29;urn:ngsi-ld:parking:001;Antigone;Open;125;245;43.608715;3.888819
+2026-12-26 05:02:29;urn:ngsi-ld:parking:005;Europa;Open;485;582;43.60785;3.8925307
+2026-12-26 05:02:29;urn:ngsi-ld:parking:004;Corum;Open;346;474;43.613888;3.8822577
+2026-12-26 05:02:29;urn:ngsi-ld:parking:008;Saint Roch;Open;461;774;43.60329;3.8785508
+2026-12-26 05:02:29;urn:ngsi-ld:parking:011;Circé Odysseum;Open;797;1200;43.604954;3.9178495
+2026-12-26 05:02:29;urn:ngsi-ld:parking:015;Notre Dame de Sablassou;Open;257;350;43.634193;3.9222953
+2026-12-26 05:02:29;urn:ngsi-ld:parking:022;Charles de Gaulle;Open;42;235;43.628544;3.897762
+2026-12-26 05:02:29;urn:ngsi-ld:parking:012;Garcia Lorca;Open;389;400;43.590984;3.8907158
+2026-12-26 05:02:29;urn:ngsi-ld:parking:014;Sabines;Open;214;285;43.58383;3.8602245
+2026-12-26 05:02:29;urn:ngsi-ld:parking:013;Mosson;Open;322;328;43.616238;3.8196654
+2026-12-26 05:02:29;urn:ngsi-ld:parking:017;Euromédecine;Open;144;239;43.638954;3.8277237
+2026-12-26 05:02:29;urn:ngsi-ld:parking:018;Occitanie;Open;550;615;43.634563;3.848598
+2026-12-26 05:02:29;urn:ngsi-ld:parking:016;Saint-Jean-le-Sec;Open;214;280;43.570824;3.8379312
+2026-12-26 05:02:29;urn:ngsi-ld:parking:019;Vicarello;Open;19;64;43.632656;3.898429
